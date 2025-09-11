@@ -30,12 +30,12 @@ class GetHNStoriesInput(BaseModel):
     )
 
 @function.defn()
-async def get_hn_stories(story_type: str, num_stories: int = DEFAULT_NUM_STORIES) -> List[Dict]:
+async def get_hn_stories(workflow_input: GetHNStoriesInput) -> List[Dict]:
     """
     Fetches and formats a list of Hacker News stories of the specified type.
     """
     try:
-        story_type = story_type.lower().strip()
+        story_type = workflow_input.story_type.lower().strip()
         if story_type not in ["top", "new", "ask_hn", "show_hn"]:
             raise ValueError("story_type must be one of: top, new, ask_hn, show_hn")
 
@@ -47,7 +47,7 @@ async def get_hn_stories(story_type: str, num_stories: int = DEFAULT_NUM_STORIES
         }
 
         params = api_params[story_type]
-        url = f"{HN_BASE_API_URL}/{params['endpoint']}?tags={params['tags']}&hitsPerPage={num_stories}"
+        url = f"{HN_BASE_API_URL}/{params['endpoint']}?tags={params['tags']}&hitsPerPage={workflow_input.num_stories}"
         response = requests.get(url)
         response.raise_for_status()
     except Exception as e:
