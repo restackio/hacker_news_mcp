@@ -1,4 +1,4 @@
-import os
+from enum import Enum
 from typing import Any, List, Dict, Union, Optional
 
 from dotenv import load_dotenv
@@ -15,7 +15,7 @@ DEFAULT_NUM_STORIES = 10
 DEFAULT_NUM_COMMENTS = 10
 DEFAULT_COMMENT_DEPTH = 2
 
-class HNStoryType(str):
+class HNStoryType(str, Enum):
     """Enum for Hacker News story types."""
     TOP = "top"
     NEW = "new"
