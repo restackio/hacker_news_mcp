@@ -2,6 +2,7 @@ from .util import HN_BASE_API_URL, DEFAULT_NUM_STORIES, _format_hn_story_details
 from typing import List, Dict
 from pydantic import BaseModel, Field
 import requests
+from restack_ai.function import function, NonRetryableError
 
 class GetHNStoriesInput(BaseModel):
     """Input parameters for fetching Hacker News stories."""
@@ -28,23 +29,29 @@ class GetHNStoriesInput(BaseModel):
         le=100
     )
 
+@function.defn()
 def get_hn_stories(story_type: str, num_stories: int = DEFAULT_NUM_STORIES) -> List[Dict]:
     """
     Fetches and formats a list of Hacker News stories of the specified type.
     """
-    story_type = story_type.lower().strip()
-    if story_type not in ["top", "new", "ask_hn", "show_hn"]:
-        raise ValueError("story_type must be one of: top, new, ask_hn, show_hn")
+    try:
+        story_type = story_type.lower().strip()
+        if story_type not in ["top", "new", "ask_hn", "show_hn"]:
+            raise ValueError("story_type must be one of: top, new, ask_hn, show_hn")
 
-    api_params = {
-        "top": {"endpoint": "search", "tags": "front_page"},
-        "new": {"endpoint": "search_by_date", "tags": "story"},
-        "ask_hn": {"endpoint": "search", "tags": "ask_hn"},
-        "show_hn": {"endpoint": "search", "tags": "show_hn"}
-    }
+        api_params = {
+            "top": {"endpoint": "search", "tags": "front_page"},
+            "new": {"endpoint": "search_by_date", "tags": "story"},
+            "ask_hn": {"endpoint": "search", "tags": "ask_hn"},
+            "show_hn": {"endpoint": "search", "tags": "show_hn"}
+        }
 
-    params = api_params[story_type]
-    url = f"{HN_BASE_API_URL}/{params['endpoint']}?tags={params['tags']}&hitsPerPage={num_stories}"
-    response = requests.get(url)
-    response.raise_for_status()
-    return [_format_hn_story_details(story) for story in response.json()["hits"]]
+        params = api_params[story_type]
+        url = f"{HN_BASE_API_URL}/{params['endpoint']}?tags={params['tags']}&hitsPerPage={num_stories}"
+        response = requests.get(url)
+        response.raise_for_status()
+    except Exception as e:
+        error_message = f"Error during get_hn_stories: {e}"
+        raise NonRetryableError(error_message) from e
+    else:
+        return [_format_hn_story_details(story) for story in response.json()["hits"]]
