@@ -4,7 +4,7 @@ import requests
 from restack_ai.function import function, NonRetryableError
 
 @function.defn()
-def search_hn_stories(query: str, num_results: int = DEFAULT_NUM_STORIES, search_by_date: bool = False) -> List[Dict]:
+async def search_hn_stories(query: str, num_results: int = DEFAULT_NUM_STORIES, search_by_date: bool = False) -> List[Dict]:
     """
     Searches Hacker News stories using a query string.
     """

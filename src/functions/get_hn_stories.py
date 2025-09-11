@@ -30,7 +30,7 @@ class GetHNStoriesInput(BaseModel):
     )
 
 @function.defn()
-def get_hn_stories(story_type: str, num_stories: int = DEFAULT_NUM_STORIES) -> List[Dict]:
+async def get_hn_stories(story_type: str, num_stories: int = DEFAULT_NUM_STORIES) -> List[Dict]:
     """
     Fetches and formats a list of Hacker News stories of the specified type.
     """

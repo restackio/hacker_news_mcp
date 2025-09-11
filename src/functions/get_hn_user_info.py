@@ -13,7 +13,7 @@ def _get_hn_user_stories(user_name: str, num_stories: int = DEFAULT_NUM_STORIES)
     return [_format_hn_story_details(story) for story in response.json()["hits"]]
 
 @function.defn()
-def get_hn_user_info(user_name: str, num_stories: int = DEFAULT_NUM_STORIES) -> Dict:
+async def get_hn_user_info(user_name: str, num_stories: int = DEFAULT_NUM_STORIES) -> Dict:
     """
     Fetches information about a Hacker News user and their recent submissions.
     """

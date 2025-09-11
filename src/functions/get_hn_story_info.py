@@ -3,7 +3,7 @@ from typing import Dict
 from restack_ai.function import function, NonRetryableError
 
 @function.defn()
-def get_hn_story_info(story_id: int) -> Dict:
+async def get_hn_story_info(story_id: int) -> Dict:
     """
     Fetches detailed information about a specific story including comments.
     """
